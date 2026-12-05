@@ -2,6 +2,7 @@
 <html lang="{{ auth()->user()->settings->locale }}">
     <head>
         @include('partials.head')
+        <script type="module" src="{{ url('/shareisland/seasonal/main.js') }}"></script>
     </head>
     <body>
         <div class="alerts">
