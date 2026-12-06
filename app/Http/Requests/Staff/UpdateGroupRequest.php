@@ -43,11 +43,9 @@ class UpdateGroupRequest extends FormRequest
 
         return [
             'group.name' => [
-                Rule::when(! $group->system_required, [
-                    'required',
-                    'string',
-                ]),
-                Rule::prohibitedIf($group->system_required && $request->group['name'] !== $group->name),
+                'required',
+                'string',
+                Rule::unique('groups', 'name')->ignore($group->id),
             ],
             'group.position' => [
                 'required',

@@ -19,8 +19,10 @@ use App\Http\Requests\Staff\StoreGroupRequest;
 use App\Http\Requests\Staff\UpdateGroupRequest;
 use App\Models\Forum;
 use App\Models\Group;
+use App\Models\User;
 
 use function Pest\Laravel\assertDatabaseHas;
+use function Pest\Laravel\assertDatabaseMissing;
 
 test('create returns an ok response', function (): void {
     $this->get(route('staff.groups.create'))
@@ -148,4 +150,77 @@ test('update returns an ok response', function (): void {
         'start_topic' => true,
         'reply_topic' => true,
     ]);
+});
+
+test('update renames a system group and keeps its slug', function (): void {
+    $group = Group::query()->where('slug', '=', 'user')->sole();
+    $forum = Forum::factory()->create();
+
+    $this->patch(route('staff.groups.update', ['group' => $group]), [
+        'group' => [
+            ...$group->toArray(),
+            'name' => 'Mozzo',
+        ],
+        'permissions' => [
+            [
+                'forum_id'    => $forum->id,
+                'read_topic'  => true,
+                'start_topic' => true,
+                'reply_topic' => true,
+            ],
+        ],
+    ])
+        ->assertRedirect(route('staff.groups.index'))
+        ->assertSessionHasNoErrors();
+
+    assertDatabaseHas('groups', [
+        'id'   => $group->id,
+        'name' => 'Mozzo',
+        'slug' => 'user',
+    ]);
+});
+
+test('update rejects a name already used by another group', function (): void {
+    $group = Group::query()->where('slug', '=', 'user')->sole();
+    $forum = Forum::factory()->create();
+
+    $this->patch(route('staff.groups.update', ['group' => $group]), [
+        'group' => [
+            ...$group->toArray(),
+            'name' => Group::query()->where('slug', '=', 'leech')->value('name'),
+        ],
+        'permissions' => [
+            [
+                'forum_id'    => $forum->id,
+                'read_topic'  => true,
+                'start_topic' => true,
+                'reply_topic' => true,
+            ],
+        ],
+    ])
+        ->assertSessionHasErrors('group.name');
+
+    assertDatabaseHas('groups', [
+        'id'   => $group->id,
+        'name' => $group->name,
+    ]);
+});
+
+test('destroy moves members to the user group after it has been renamed', function (): void {
+    Group::query()->where('slug', '=', 'user')->update(['name' => 'Mozzo']);
+
+    $group = Group::factory()->create();
+    User::factory()->create(['group_id' => $group->id]);
+
+    $this->delete(route('staff.groups.destroy', ['group' => $group]))
+        ->assertRedirect(route('staff.groups.index'))
+        ->assertSessionHas('success');
+
+    assertDatabaseMissing('groups', ['id' => $group->id]);
+});
+
+test('groups whose slug is checked by the code are flagged as system required', function (): void {
+    foreach (['validating', 'guest', 'user', 'banned', 'bot', 'leech', 'disabled', 'pruned'] as $slug) {
+        expect(Group::query()->where('slug', '=', $slug)->value('system_required'))->toBeTrue($slug);
+    }
 });
