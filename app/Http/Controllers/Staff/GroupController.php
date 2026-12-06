@@ -91,7 +91,10 @@ class GroupController extends Controller
      */
     public function update(UpdateGroupRequest $request, Group $group): \Illuminate\Http\RedirectResponse
     {
-        $group->update(['slug' => Str::slug($request->validated('group.name'))] + $request->validated('group'));
+        // The slug of a system group is looked up by code (e.g. 'user'), so renaming one must never change it.
+        $slug = $group->system_required ? $group->slug : Str::slug($request->validated('group.name'));
+
+        $group->update(['slug' => $slug] + $request->validated('group'));
 
         $group->permissions()->upsert($request->validated('permissions'), ['forum_id', 'group_id']);
 
@@ -118,7 +121,7 @@ class GroupController extends Controller
 
             $defaultGroup = Group::query()
                 ->where('system_required', true)
-                ->where('name', '=', 'User')
+                ->where('slug', '=', 'user')
                 ->first();
 
             if ($defaultGroup === null) {
