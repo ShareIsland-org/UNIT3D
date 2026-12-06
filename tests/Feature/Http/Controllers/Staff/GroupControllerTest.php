@@ -218,3 +218,9 @@ test('destroy moves members to the user group after it has been renamed', functi
 
     assertDatabaseMissing('groups', ['id' => $group->id]);
 });
+
+test('groups whose slug is checked by the code are flagged as system required', function (): void {
+    foreach (['validating', 'guest', 'user', 'banned', 'bot', 'leech', 'disabled', 'pruned'] as $slug) {
+        expect(Group::query()->where('slug', '=', $slug)->value('system_required'))->toBeTrue($slug);
+    }
+});
