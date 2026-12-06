@@ -1,17 +1,7 @@
 // based on https://github.com/hyperstown/pure-snow.js
 export default class Snow {
-    static {
-        if (typeof SNOWFLAKES_COUNT !== "undefined") {
-            this.snowflakesCount = SNOWFLAKES_COUNT;
-        }
-
-        if (typeof BASE_CSS !== "undefined") {
-            this.baseCSS = BASE_CSS;
-        }
-    }
-
     constructor({ count = 200 } = {}) {
-        this.snowflakesCount = count;    
+        this.snowflakesCount = count;
         this.elementName = "snow";
         this.baseCSS = "";
         this.bodyHeightPx = null;
