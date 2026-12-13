@@ -28,6 +28,7 @@ export default defineConfig({
         'resources/js/app.js',
         'resources/js/unit3d/chat.js',
         'resources/js/vendor/chart.js',
+        'resources/js/shareisland/seasonal/main.js',
       ],
       refresh: true,
     }),
