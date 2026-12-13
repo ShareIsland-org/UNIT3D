@@ -1,4 +1,6 @@
 // based on https://github.com/hyperstown/pure-snow.js
+import "../styles/snow.css";
+
 export default class Snow {
     constructor({ count = 200 } = {}) {
         this.snowflakesCount = count;
@@ -6,14 +8,7 @@ export default class Snow {
         this.baseCSS = "";
         this.bodyHeightPx = null;
         this.pageHeightVh = null;
-    
-        if (!document.getElementById("snow-styles")) {
-            const link = document.createElement("link");
-            link.id = "snow-styles";
-            link.rel = "stylesheet";
-            link.href = "/shareisland/seasonal/styles/snow.css";
-            document.head.appendChild(link);
-        }
+
         this.createSnowContainer();
         this.createSnow();
     }
