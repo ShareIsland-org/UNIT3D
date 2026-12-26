@@ -20,7 +20,7 @@
                     >
                         <abbr class="comment__reply-abbr" title="Reply to this comment">
                             <i class="{{ config('other.font-awesome') }} fa-reply"></i>
-                            <span class="sr-only">__('pm.reply')</span>
+                            <span class="sr-only">{{ __('pm.reply') }}</span>
                         </abbr>
                     </button>
                 </li>
@@ -57,7 +57,7 @@
                                 title="{{ __('common.edit-your-comment') }}"
                             >
                                 <i class="{{ config('other.font-awesome') }} fa-pencil"></i>
-                                <span class="sr-only">__('common.edit')</span>
+                                <span class="sr-only">{{ __('common.edit') }}</span>
                             </abbr>
                         </button>
                     </li>
@@ -78,7 +78,7 @@
                                 title="{{ __('common.delete-your-comment') }}"
                             >
                                 <i class="{{ config('other.font-awesome') }} fa-trash"></i>
-                                <span class="sr-only">__('common.delete')</span>
+                                <span class="sr-only">{{ __('common.delete') }}</span>
                             </abbr>
                         </button>
                     </li>
