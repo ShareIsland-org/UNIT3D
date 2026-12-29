@@ -26,9 +26,9 @@
                         <td>
                             @switch($siteTheme->total_style)
                                 @case('101')
-                                    Island Navy
+                                    ShareIsland Navy
 
-                                @break
+                                    @break
                                 @case('0')
                                     Light theme
 
