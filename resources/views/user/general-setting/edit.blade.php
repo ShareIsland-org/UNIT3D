@@ -59,7 +59,7 @@
                                 value="101"
                                 @selected($user->settings->style === 101)
                                 >
-                                Island Navy
+                                ShareIsland Navy
                             </option>
                             <option
                                 class="form__option"
